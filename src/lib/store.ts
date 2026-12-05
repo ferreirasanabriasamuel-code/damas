@@ -21,6 +21,8 @@ interface PersistedState {
   soundOn: boolean;
   darkMode: boolean;
   stats: Record<number, LevelStats>;
+  /** logros otorgados: id → fecha ISO en que se desbloqueó */
+  achievements: Record<string, string>;
   supabaseUrl: string;
   supabaseKey: string;
   setNickname: (n: string) => void;
@@ -30,6 +32,8 @@ interface PersistedState {
   setDarkMode: (v: boolean) => void;
   setSupabase: (url: string, key: string) => void;
   recordBotResult: (level: number, result: 'win' | 'loss' | 'draw', clean: boolean) => void;
+  /** Otorga un logro si es nuevo; devuelve true si acaba de desbloquearse */
+  grantAchievement: (id: string) => boolean;
   resetStats: () => void;
 }
 
@@ -37,13 +41,14 @@ const emptyStats: Record<number, LevelStats> = {};
 
 export const useStore = create<PersistedState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       nickname: '',
       boardTheme: 'verde',
       showCoords: true,
       soundOn: true,
       darkMode: true,
       stats: emptyStats,
+      achievements: {},
       supabaseUrl: '',
       supabaseKey: '',
       setNickname: (n) => set({ nickname: n }),
@@ -63,7 +68,12 @@ export const useStore = create<PersistedState>()(
           };
           return { stats: { ...s.stats, [level]: next } };
         }),
-      resetStats: () => set({ stats: emptyStats }),
+      grantAchievement: (id) => {
+        if (get().achievements[id]) return false;
+        set((s) => ({ achievements: { ...s.achievements, [id]: new Date().toISOString() } }));
+        return true;
+      },
+      resetStats: () => set({ stats: emptyStats, achievements: {} }),
     }),
     { name: 'damas-preferencias' },
   ),

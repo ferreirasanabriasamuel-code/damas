@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Trophy, Settings, Trash2, BookOpen } from 'lucide-react';
+import { Trophy, Settings, Trash2, BookOpen, Lock } from 'lucide-react';
 import { BOT_LEVELS } from '@/lib/engine/levels';
+import { ACHIEVEMENTS } from '@/lib/achievements';
 import { useStore, type BoardTheme } from '@/lib/store';
 
 export function RulesDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
@@ -92,36 +93,75 @@ export function RulesDialog({ open, onOpenChange }: { open: boolean; onOpenChang
 
 export function StatsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const stats = useStore((s) => s.stats);
+  const achievements = useStore((s) => s.achievements);
   const resetStats = useStore((s) => s.resetStats);
+  const unlocked = ACHIEVEMENTS.filter((a) => achievements[a.id]).length;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-h-[90vh] max-w-md overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Trophy className="h-5 w-5 text-amber-400" /> Tus estadísticas contra bots
+            <Trophy className="h-5 w-5 text-amber-400" /> Logros y estadísticas
           </DialogTitle>
           <DialogDescription>
-            El trofeo aparece al vencer un nivel sin usar pista ni deshacer.
+            {unlocked} de {ACHIEVEMENTS.length} logros · los trofeos de nivel se ganan sin pista ni deshacer.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex flex-col gap-1">
-          {BOT_LEVELS.map((l) => {
-            const st = stats[l.id];
-            return (
-              <div key={l.id} className="flex items-center justify-between rounded-md border border-border px-3 py-2">
-                <span className="flex items-center gap-2 text-sm font-medium">
-                  {l.name}
-                  {st?.beaten && <Trophy className="h-3.5 w-3.5 text-amber-400" />}
-                </span>
-                <span className="font-mono text-xs text-muted-foreground">
-                  {st ? `${st.wins}G / ${st.losses}P / ${st.draws}E` : '—'}
-                </span>
-              </div>
-            );
-          })}
+
+        <div>
+          <p className="mb-2 text-sm font-medium">Logros</p>
+          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+            {ACHIEVEMENTS.map((a) => {
+              const at = achievements[a.id];
+              const date = at ? new Date(at).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' }) : null;
+              return (
+                <div
+                  key={a.id}
+                  className={`flex items-start gap-2 rounded-md border px-2.5 py-2 ${
+                    at ? 'border-amber-700/50 bg-amber-950/20' : 'border-border bg-card opacity-60'
+                  }`}
+                  title={a.desc}
+                >
+                  {at ? (
+                    <Trophy className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                  ) : (
+                    <Lock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                  )}
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-medium">{a.title}</p>
+                    <p className="text-[10px] leading-snug text-muted-foreground">{date ?? a.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-[11px] text-muted-foreground">
+            Los logros se ganan contra el bot (sin pista ni deshacer) o en partidas online; en partidas locales de a dos no se otorgan.
+          </p>
         </div>
+
+        <div>
+          <p className="mb-2 text-sm font-medium">Tu historial contra bots</p>
+          <div className="flex flex-col gap-1">
+            {BOT_LEVELS.map((l) => {
+              const st = stats[l.id];
+              return (
+                <div key={l.id} className="flex items-center justify-between rounded-md border border-border px-3 py-1.5">
+                  <span className="flex items-center gap-2 text-sm font-medium">
+                    {l.name}
+                    {st?.beaten && <Trophy className="h-3.5 w-3.5 text-amber-400" />}
+                  </span>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {st ? `${st.wins}G / ${st.losses}P / ${st.draws}E` : '—'}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
         <Button variant="outline" onClick={resetStats} className="self-start">
-          <Trash2 className="mr-1 h-4 w-4" /> Borrar estadísticas
+          <Trash2 className="mr-1 h-4 w-4" /> Borrar logros y estadísticas
         </Button>
       </DialogContent>
     </Dialog>
