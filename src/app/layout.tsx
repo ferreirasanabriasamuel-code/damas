@@ -14,16 +14,19 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// El basePath se fija en build para GitHub Pages (NEXT_PUBLIC_BASE_PATH=/damas).
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export const metadata: Metadata = {
   title: "Damas — damas criollas con soplo",
   description:
     "Jugá damas criollas (base española con soplo) contra bots de 11 niveles, en persona con amigos o online por salas. Tablero 8x8 o 10x10.",
   keywords: ["damas", "criollas", "soplo", "checkers", "draughts", "juego"],
   authors: [{ name: "Damas" }],
-  manifest: "/manifest.json",
+  manifest: `${basePath}/manifest.json`,
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/icon.svg" }],
+    icon: [{ url: `${basePath}/icon.svg`, type: "image/svg+xml" }],
+    apple: [{ url: `${basePath}/icon.svg` }],
   },
   appleWebApp: {
     capable: true,

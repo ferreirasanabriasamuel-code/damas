@@ -1,6 +1,7 @@
 // Service worker de Damas: caché del shell para jugar incluso sin conexión.
-const CACHE = 'damas-v1';
-const SHELL = ['/', '/manifest.json', '/icon.svg'];
+// Usa rutas relativas para funcionar en cualquier base (raíz o /damas en GitHub Pages).
+const CACHE = 'damas-v2';
+const SHELL = ['./', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -24,27 +25,27 @@ self.addEventListener('fetch', (event) => {
 
   // Nunca interceptar Supabase ni otros orígenes.
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/_next/webpack-hmr')) return;
+  if (url.pathname.includes('/_next/webpack-hmr')) return;
 
-  // Navegación: red primero, caché de "/" como respaldo offline.
+  // Navegación: red primero, caché de la portada como respaldo offline.
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          void caches.open(CACHE).then((c) => c.put('/', copy));
+          void caches.open(CACHE).then((c) => c.put(req, copy));
           return res;
         })
-        .catch(() => caches.match('/')),
+        .catch(() => caches.match(req).then((hit) => hit || caches.match('./'))),
     );
     return;
   }
 
   // Estáticos: caché primero, completar desde la red.
   if (
-    url.pathname.startsWith('/_next/static/') ||
-    url.pathname.startsWith('/icon') ||
-    url.pathname === '/manifest.json' ||
+    url.pathname.includes('/_next/static/') ||
+    url.pathname.includes('/icon') ||
+    url.pathname.endsWith('/manifest.json') ||
     /\.(svg|png|jpg|jpeg|webp|woff2?|css|js)$/.test(url.pathname)
   ) {
     event.respondWith(

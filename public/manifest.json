@@ -2,9 +2,9 @@
   "name": "Damas — damas criollas con soplo",
   "short_name": "Damas",
   "description": "Damas criollas (base española con soplo): contra bots de 11 niveles, dos jugadores en persona o online por salas.",
-  "id": "/",
-  "start_url": "/",
-  "scope": "/",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0e2c1c",
@@ -13,13 +13,13 @@
   "categories": ["games"],
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/icon.svg",
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"

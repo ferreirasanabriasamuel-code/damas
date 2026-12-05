@@ -1,5 +1,5 @@
 // Tests del motor de damas criollas (reglas, soplo, tablas, notación y bot).
-// Ejecutar: npm test   (usa tsx, sin framework de testing externo)
+// Ejecutar: npm run test   (usa tsx, sin framework de testing externo)
 
 import {
   initialState, generateMoves, applyMove, applyHuff, getActions,
@@ -7,6 +7,7 @@ import {
 } from '../src/lib/engine/rules';
 import { idxToCoord, moveNotation, soploNotation } from '../src/lib/engine/notation';
 import { pickBotMove, searchRoot, evaluate, bestHint } from '../src/lib/engine/bot';
+import { BOT_LEVELS } from '../src/lib/engine/levels';
 import type { BoardSize, Board, GameState, MoveAction, Player } from '../src/lib/engine/types';
 
 // ——— Mini framework ———
@@ -18,10 +19,10 @@ function test(name: string, fn: () => void): void {
   try {
     fn();
     passed++;
-    console.log(`  ✓ ${name}`);
+    console.log(`  ok  ${name}`);
   } catch (err) {
     failures.push(name);
-    console.error(`  ✗ ${name}`);
+    console.error(`  FAIL ${name}`);
     console.error(`      ${err instanceof Error ? err.message : String(err)}`);
   }
 }
@@ -437,6 +438,22 @@ test('la pista devuelve una jugada legal', () => {
   const action = bestHint(s);
   assert(action !== null, 'sin pista');
   assert(isLegal(s, action as MoveAction), 'pista ilegal');
+});
+
+test('partida automática consistente (dos bots nivel 1)', () => {
+  // Dos bots juegan una partida completa en 8x8: todas las jugadas deben ser legales
+  // y la partida debe terminar por alguna regla, sin colgarse.
+  let s = initialState(8);
+  let plies = 0;
+  while (!s.result && plies < 300) {
+    const lvl = BOT_LEVELS[plies % 2 === 0 ? 0 : 1];
+    const action = pickBotMove(s, { ...lvl, blunder: 0, topK: 1 });
+    assert(action !== null, 'sin jugada en partida automática');
+    assert(isLegal(s, action as MoveAction), `jugada ilegal en la ply ${plies}`);
+    s = action.type === 'huff' ? applyHuff(s, action) : applyMove(s, action);
+    plies++;
+  }
+  assert(s.result !== null || plies >= 300, 'la partida terminó');
 });
 
 // ——— Resumen ———

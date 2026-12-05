@@ -32,7 +32,7 @@ Web app para jugar **damas criollas** (base española con soplo rioplatense) con
 npm install        # o bun install
 npm run dev        # http://localhost:3000
 npm run lint
-npm run test       # 43 tests del motor (reglas, soplo, notación, bots)
+npm run test       # 52 tests del motor (reglas, soplo, tablas, notación, bots)
 ```
 
 Con Bun:
@@ -45,13 +45,17 @@ bun scripts/test-engine.ts
 
 ## Deploy
 
-Funciona en cualquier host de Next.js (Vercel, Netlify, Docker…). El modo online no necesita variables de entorno: cada jugador carga su Supabase desde la app. Para forzarlo por entorno, podés leer la URL y la key de `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` en `src/lib/store.ts`.
+### GitHub Pages (automático)
 
-Para publicar en GitHub Pages (estático, sin modo online real):
+Cada push a `main` dispara el workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml): corre los 52 tests del motor, hace el build estático (export con basePath `/damas`) y publica en **https://ferreirasanabriasamuel-code.github.io/damas/**. El workflow habilita Pages por sí solo; si el repo lo pide, activá una única vez Settings → Pages → Source: **GitHub Actions**.
+
+En local, el mismo build se reproduce con:
 
 ```bash
 NEXT_OUTPUT=export NEXT_PUBLIC_BASE_PATH=/damas npm run build
 ```
+
+También funciona en cualquier host de Next.js (Vercel, Netlify, Docker…). El modo online no necesita variables de entorno: cada jugador carga su Supabase desde la app. Para forzarlo por entorno, podés usar `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` en `src/lib/online.ts`.
 
 ## Estructura
 
@@ -60,13 +64,15 @@ src/
   lib/engine/      # motor de reglas (jugadas, soplo, fin de partida) + notación
   lib/engine/bot.ts          # negamax alfa-beta con quiescence y niveles
   lib/engine/bot.worker.ts   # Web Worker para no bloquear la UI
+  lib/achievements.ts  # logros del jugador (se guardan en el navegador)
   lib/online.ts    # salas, cola de matchmaking y tiempo real (Supabase)
-  lib/store.ts     # preferencias y estadísticas persistentes (zustand)
+  lib/store.ts     # preferencias, logros y estadísticas persistentes (zustand)
   components/damas/  # tablero, pantalla de partida, diálogos
   components/ui/     # componentes shadcn/ui en uso (agregá más con npx shadcn add)
-supabase/schema.sql  # esquema del modo online
-scripts/test-engine.ts
+scripts/test-engine.ts  # 52 tests del motor (reglas, soplo, tablas, notación, bots)
+supabase/schema.sql     # esquema del modo online
 public/              # PWA: manifest, service worker, icono
+.github/workflows/deploy-pages.yml  # tests + build + deploy a GitHub Pages
 ```
 
 ## Tecnologías
