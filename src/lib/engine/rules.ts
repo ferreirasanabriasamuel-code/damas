@@ -277,17 +277,17 @@ function bestCaptureStats(state: GameState, player: Player): { count: number; ki
 function computeSoplo(state: GameState, mover: Player, action: MoveAction): number[] | null {
   if (action.type !== 'move') return null;
   const rules = state.rules;
-  const movedTo = action.path[action.path.length - 1];
+  const destino = action.path[action.path.length - 1];
   const hadCaptures = bestCaptureStats(state, mover).count > 0;
   if (action.captures.length === 0) {
     if (!hadCaptures) return null;
     // Caso 1: se pudo comer y no se comió → todas las fichas del infractor con captura disponible.
-    // La ficha que movió quedó en `movedTo`; las demás no cambiaron de casilla.
+    // La ficha que movió quedó en `destino`; las demás no cambiaron de casilla.
     const pieces: number[] = [];
     for (let idx = 0; idx < state.board.length; idx++) {
       const cell = state.board[idx];
       if (cell && cell.player === mover && hasCapture(state, idx)) {
-        pieces.push(idx === action.from ? movedTo : idx);
+        pieces.push(idx === action.from ? destino : idx);
       }
     }
     return pieces.length > 0 ? pieces : null;
@@ -297,7 +297,7 @@ function computeSoplo(state: GameState, mover: Player, action: MoveAction): numb
   const best = bestCaptureStats(state, mover);
   const eatenKings = action.captures.filter((ci) => state.board[ci]?.king).length;
   if (action.captures.length < best.count || (best.count > 0 && eatenKings < best.kings)) {
-    return [movedTo];
+    return [destino];
   }
   return null;
 }
