@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Damas — damas criollas con soplo</title>
+  <meta name="description" content="Damas criollas (base española con soplo rioplatense): jugá contra la máquina de 11 niveles o con un amigo en la misma pantalla." />
+  <meta name="theme-color" content="#111111" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="marca">
+      <svg viewBox="0 0 24 24" class="corona-mini" aria-hidden="true"><path d="M3 8.5 L6.5 12 L12 5.5 L17.5 12 L21 8.5 L19.2 17 Q12 19.4 4.8 17 Z"/></svg>
+      <span class="nombre">Damas</span>
+    </div>
+    <span class="sub">damas criollas con soplo</span>
+  </header>
+
+  <main>
+    <section class="col-tablero">
+      <div id="reloj-rival" class="reloj-card" hidden>
+        <span class="punto"></span>
+        <span class="nombre-jugador"></span>
+        <span class="tiempo"></span>
+      </div>
+      <div id="estado" class="estado">Turno de las blancas</div>
+      <div id="tablero" class="tablero" role="grid" aria-label="Tablero de damas"></div>
+      <div id="banner" class="banner" hidden></div>
+      <div id="reloj-propio" class="reloj-card" hidden>
+        <span class="punto"></span>
+        <span class="nombre-jugador"></span>
+        <span class="tiempo"></span>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="card">
+        <h2>Configuración</h2>
+        <label class="fila">Modo
+          <select id="cfg-modo">
+            <option value="ia">Contra la máquina</option>
+            <option value="local">Dos jugadores</option>
+          </select>
+        </label>
+        <label class="fila" id="fila-color">Vos jugás
+          <select id="cfg-color">
+            <option value="white">Blancas</option>
+            <option value="black">Negras</option>
+            <option value="random">Al azar</option>
+          </select>
+        </label>
+        <label class="fila" id="fila-nivel">Nivel de la máquina
+          <select id="cfg-nivel"></select>
+        </label>
+        <label class="fila">Tablero
+          <select id="cfg-tablero">
+            <option value="8">8 × 8</option>
+            <option value="10">10 × 10</option>
+          </select>
+        </label>
+        <label class="fila caja-check">
+          <span>Soplo con ley de mayoría<br><small>comé el máximo o te la soplan</small></span>
+          <input type="checkbox" id="cfg-ley" />
+        </label>
+        <label class="fila">Reloj
+          <select id="cfg-reloj">
+            <option value="none">Sin reloj</option>
+            <option value="3+2">3 min + 2 s</option>
+            <option value="5+3">5 min + 3 s</option>
+            <option value="10+0">10 min</option>
+          </select>
+        </label>
+        <button id="btn-nueva" class="btn primario">Nueva partida</button>
+        <div class="fila-doble">
+          <button id="btn-tablas" class="btn">Proponer tablas</button>
+          <button id="btn-rendirse" class="btn">Rendirse</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Jugadas</h2>
+        <ol id="historial" class="historial"></ol>
+      </div>
+
+      <p class="pie">
+        Damas criollas · peón come solo hacia adelante · dama vuela ·
+        captura obligatoria vía soplo · <a href="https://github.com/ferreirasanabriasamuel-code/damas" target="_blank" rel="noopener">código</a>
+      </p>
+    </aside>
+  </main>
+
+  <div id="overlay" class="overlay" hidden>
+    <div class="resultado">
+      <h2 id="fin-titulo"></h2>
+      <p id="fin-detalle"></p>
+      <div class="fila-doble">
+        <button id="btn-revancha" class="btn primario">Revancha</button>
+        <button id="btn-cerrar" class="btn">Seguir viendo</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./engine.js"></script>
+  <script src="./app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
