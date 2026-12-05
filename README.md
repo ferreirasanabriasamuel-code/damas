@@ -32,7 +32,7 @@ Web app para jugar **damas criollas** (base española con soplo rioplatense) con
 npm install        # o bun install
 npm run dev        # http://localhost:3000
 npm run lint
-npm run test       # 52 tests del motor (reglas, soplo, tablas, notación, bots)
+npm run test       # 44 tests del motor (reglas, soplo, tablas, notación, bots)
 ```
 
 Con Bun:
@@ -47,7 +47,7 @@ bun scripts/test-engine.ts
 
 ### GitHub Pages (automático)
 
-Cada push a `main` dispara el workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml): corre los 52 tests del motor, hace el build estático (export con basePath `/damas`) y publica en **https://ferreirasanabriasamuel-code.github.io/damas/**. El workflow habilita Pages por sí solo; si el repo lo pide, activá una única vez Settings → Pages → Source: **GitHub Actions**.
+Cada push a `main` dispara el workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml): corre los tests del motor, hace el build estático (export con basePath `/damas`) y publica en **https://ferreirasanabriasamuel-code.github.io/damas/**. El workflow habilita Pages por sí solo; si el repo lo pide, activá una única vez Settings → Pages → Source: **GitHub Actions**.
 
 En local, el mismo build se reproduce con:
 
@@ -69,7 +69,7 @@ src/
   lib/store.ts     # preferencias, logros y estadísticas persistentes (zustand)
   components/damas/  # tablero, pantalla de partida, diálogos
   components/ui/     # componentes shadcn/ui en uso (agregá más con npx shadcn add)
-scripts/test-engine.ts  # 52 tests del motor (reglas, soplo, tablas, notación, bots)
+scripts/test-engine.ts  # 44 tests del motor (reglas, soplo, tablas, notación, bots)
 supabase/schema.sql     # esquema del modo online
 public/              # PWA: manifest, service worker, icono
 .github/workflows/deploy-pages.yml  # tests + build + deploy a GitHub Pages
