@@ -45,11 +45,15 @@ bun scripts/test-engine.ts
 
 ## Deploy
 
-### GitHub Pages (automático)
+**Ya está jugable:** https://ferreirasanabriasamuel-code.github.io/damas/ — la raíz de `main` sirve una versión ligera del mismo motor (HTML/CSS/JS puro, sin build). La interfaz completa está en `src/`.
 
-Cada push a `main` dispara el workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml): corre los tests del motor, hace el build estático (export con basePath `/damas`) y publica en **https://ferreirasanabriasamuel-code.github.io/damas/**. El workflow habilita Pages por sí solo; si el repo lo pide, activá una única vez Settings → Pages → Source: **GitHub Actions**.
+Para publicar la app completa de Next.js en Pages:
 
-En local, el mismo build se reproduce con:
+1. Creá el archivo `.github/workflows/deploy-pages.yml` con el contenido de [`docs/workflow-deploy-pages.yml`](docs/workflow-deploy-pages.yml) (Add file → Create new file).
+2. En Settings → Pages, elegí Source: **GitHub Actions**.
+3. Cada push a `main` compila y publica automáticamente.
+
+En local, el build estático se reproduce con:
 
 ```bash
 NEXT_OUTPUT=export NEXT_PUBLIC_BASE_PATH=/damas npm run build
@@ -60,6 +64,7 @@ También funciona en cualquier host de Next.js (Vercel, Netlify, Docker…). El 
 ## Estructura
 
 ```
+index.html, style.css, app.js, engine.js   # versión ligera jugable (raíz = Pages)
 src/
   lib/engine/      # motor de reglas (jugadas, soplo, fin de partida) + notación
   lib/engine/bot.ts          # negamax alfa-beta con quiescence y niveles
@@ -72,7 +77,7 @@ src/
 scripts/test-engine.ts  # 44 tests del motor (reglas, soplo, tablas, notación, bots)
 supabase/schema.sql     # esquema del modo online
 public/              # PWA: manifest, service worker, icono
-.github/workflows/deploy-pages.yml  # tests + build + deploy a GitHub Pages
+.github/workflows/deploy-pages.yml  # tests + build + deploy a GitHub Pages (crear)
 ```
 
 ## Tecnologías
