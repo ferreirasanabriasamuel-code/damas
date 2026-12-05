@@ -19,6 +19,8 @@ import { levelName } from '@/lib/engine/levels';
 import type { GameAction, GameState, MoveAction, Player } from '@/lib/engine/types';
 import { playSound } from '@/lib/sound';
 import { useStore, CLOCK_MS, CLOCK_INCREMENT, type GameSetup } from '@/lib/store';
+import { useToast } from '@/hooks/use-toast';
+import { achievementById } from '@/lib/achievements';
 import { requestBotMove, requestHint, cancelBotRequests } from '@/lib/bot-client';
 import {
   subscribeRoom, sendSnapshot, sendChat, setRematch, setDrawOffer, resetRoomForRematch,
@@ -46,6 +48,8 @@ export function GameScreen({
   const boardTheme = useStore((s) => s.boardTheme);
   const showCoords = useStore((s) => s.showCoords);
   const recordBotResult = useStore((s) => s.recordBotResult);
+  const grantAchievement = useStore((s) => s.grantAchievement);
+  const { toast } = useToast();
 
   const [state, setState] = useState<GameState>(() =>
     initialState(setup.size, { leyMayoria: setup.leyMayoria }),
@@ -63,6 +67,8 @@ export function GameScreen({
   });
   const [hint, setHint] = useState<{ from: number; to: number } | null>(null);
   const [assisted, setAssisted] = useState(false);
+  const assistedRef = useRef(assisted);
+  assistedRef.current = assisted;
   const [botThinking, setBotThinking] = useState(false);
   const [chatMsgs, setChatMsgs] = useState<ChatMsg[]>(room?.chat ?? []);
   const [chatInput, setChatInput] = useState('');
@@ -93,6 +99,25 @@ export function GameScreen({
   }, [setup, room]);
   const myColorRef = useRef(myColor);
   myColorRef.current = myColor;
+
+  // Otorga un logro (si es nuevo) y avisa con un toast.
+  const grant = useCallback((id: string) => {
+    if (grantAchievement(id)) {
+      const def = achievementById(id);
+      if (def) toast({ title: `Logro desbloqueado: ${def.title}`, description: def.desc });
+    }
+  }, [grantAchievement, toast]);
+
+  /** ¿La jugada viene de una persona y no es una partida de entrenamiento? */
+  const grantPlayAchievement = useCallback(
+    (moverTurn: Player, id: string) => {
+      if (setup.mode === 'local') return; // dos jugadores en persona: no hay logros personales
+      if (moverTurn !== myColorRef.current) return; // la jugó el rival o el bot
+      if (setup.mode === 'bot' && assistedRef.current) return; // modo entrenamiento
+      grant(id);
+    },
+    [setup.mode, grant],
+  );
 
   const amHost = !!room && setup.onlineRole === 'host';
   const amHostRef = useRef(amHost);
@@ -228,6 +253,15 @@ export function GameScreen({
       )
         playSound('crown', soundOn);
       else playSound('move', soundOn);
+      // Logros de la jugada (soplo y cadenas de captura).
+      if (action.type === 'huff') {
+        grantPlayAchievement(prev.turn, 'soplero');
+      } else if (action.captures.length >= 2) {
+        grantPlayAchievement(prev.turn, 'doble');
+      }
+      if (action.type === 'move' && action.captures.length >= 3) {
+        grantPlayAchievement(prev.turn, 'triple');
+      }
       if (isOnline && roomRef.current && prev.turn === myColorRef.current) {
         void sendSnapshot(roomRef.current.code, {
           state: next,
@@ -266,15 +300,33 @@ export function GameScreen({
     if (isOnline && roomRef.current && roomRef.current.status !== 'finished') {
       void setRoomStatus(roomRef.current.code, 'finished');
     }
-    if (setup.mode !== 'bot' || resultRecorded.current) return;
-    resultRecorded.current = true;
     const r = state.result;
-    if (r.winner === null) playSound('draw', soundOn);
-    else if (r.winner === myColorRef.current) playSound('win', soundOn);
-    else playSound('lose', soundOn);
     const outcome: 'win' | 'loss' | 'draw' | null =
       r.winner === null ? 'draw' : r.winner === myColorRef.current ? 'win' : 'loss';
-    if (outcome) recordBotResult(setup.level ?? 3, outcome, !assisted);
+    if (setup.mode === 'bot') {
+      if (resultRecorded.current) return;
+      resultRecorded.current = true;
+      if (r.winner === null) playSound('draw', soundOn);
+      else if (r.winner === myColorRef.current) playSound('win', soundOn);
+      else playSound('lose', soundOn);
+      if (outcome) recordBotResult(setup.level ?? 3, outcome, !assisted);
+    }
+
+    // Logros de fin de partida (no en local, ni con ayudas contra el bot).
+    if (setup.mode === 'local') return;
+    if (setup.mode === 'bot' && assisted) return;
+    if (outcome === 'win') {
+      grant('primer-triunfo');
+      if (setup.mode === 'online') grant('online-win');
+      if (setup.mode === 'bot' && (setup.level ?? 3) === 10) grant('granmaestro');
+      const initial = setup.size === 8 ? 12 : 20;
+      const mine = state.board.filter((c) => c?.player === myColorRef.current).length;
+      if (initial - mine === 0) grant('inmune');
+    }
+    if (outcome === 'draw' && r.reason === 'equal-forces') {
+      const pieces = state.board.filter((c): c is NonNullable<typeof c> => !!c);
+      if (pieces.length === 2 && pieces.every((p) => p.king)) grant('tablas-dama');
+    }
   }, [state.result]);
 
   // ——— Controles ———
